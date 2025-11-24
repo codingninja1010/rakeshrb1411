@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Microsoft Student Ambassador Hub</title>
+    <meta name="theme-color" content="#050508">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ms: {
+                            blue: '#00A4EF',
+                            green: '#7FBA00',
+                            orange: '#F25022',
+                            yellow: '#FFB900',
+                            purple: '#b34ec9',
+                            dark: '#0a0a0a',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 8s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shimmer': 'shimmer 2.5s linear infinite',
+                        'slide-up': 'slideUp 0.4s ease-out forwards',
+                        'ripple': 'ripple 0.6s linear',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '1', filter: 'brightness(1)' },
+                            '50%': { opacity: '0.7', filter: 'brightness(1.3)' },
+                        },
+                        shimmer: {
+                            '0%': { backgroundPosition: '200% 0' },
+                            '100%': { backgroundPosition: '-200% 0' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(15px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        },
+                        ripple: {
+                            '0%': { transform: 'scale(0)', opacity: '1' },
+                            '100%': { transform: 'scale(4)', opacity: '0' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --card-bg: rgba(20, 25, 35, 0.6);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --highlight: #00A4EF;
+        }
+
+        body {
+            background-color: #050508;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- SCROLLBAR CUSTOMIZATION --- */
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: #333 #050508;
+        }
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #050508; }
+        ::-webkit-scrollbar-thumb {
+            background-color: #333;
+            border-radius: 20px;
+            border: 3px solid #050508;
+        }
+        ::-webkit-scrollbar-thumb:hover { background-color: #555; }
+
+        /* --- TOP SCROLL PROGRESS --- */
+        .scroll-progress {
+            position: fixed;
+            top: 0; left: 0; height: 3px;
+            background: linear-gradient(90deg, #00A4EF, #b34ec9, #00A4EF);
+            width: 0%; z-index: 9999;
+            transition: width 0.1s ease-out;
+            box-shadow: 0 0 10px #00A4EF;
+        }
+
+        /* --- COSMIC BACKGROUND --- */
+        .cosmos-container {
+            position: fixed; inset: 0; z-index: -1;
+            background: radial-gradient(circle at 50% 0%, #131620 0%, #050508 100%);
+            overflow: hidden; pointer-events: none;
+        }
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            opacity: 0; animation: star-fade 3s infinite ease-in-out;
+            box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+            transition: transform 0.1s linear;
+        }
+        @keyframes star-fade {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* --- CLICK RIPPLE EFFECT --- */
+        .click-ripple {
+            position: absolute; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0); animation: ripple 0.6s linear;
+            pointer-events: none; z-index: 9998;
+        }
+
+        /* --- 3D GLASS CARD UI (SIMPLIFIED) --- */
+        /* Removed 3D perspective from cards for stability */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--card-border);
+            border-radius: 1.25rem;
+            position: relative; overflow: hidden;
+            /* Simple transform transition */
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease-out, border-color 0.2s ease-out;
+        }
+        .glass-card:hover {
+            /* Simple lift */
+            transform: translateY(-4px);
+            background: rgba(30, 35, 45, 0.85);
+            border-color: rgba(255, 255, 255, 0.25);
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+        }
+        /* Removed spotlight ::after pseudo-element */
+        .accent-line {
+            height: 4px; width: 100%;
+            background: linear-gradient(90deg, transparent, var(--accent-color), transparent);
+            opacity: 0.7; transition: opacity 0.2s;
+        }
+        .glass-card:hover .accent-line { opacity: 1; height: 5px; } /* Removed box-shadow glow */
+
+        /* --- LINK ITEMS (SIMPLIFIED) --- */
+        .link-item {
+            position: relative; display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 18px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            color: #9ca3af; text-decoration: none;
+            /* Very fast transition for simple background change */
+            transition: background-color 0.1s ease-out, border-color 0.1s ease-out; 
+            overflow: hidden; z-index: 2;
+        }
+        .link-item:hover {
+            background: rgba(255, 255, 255, 0.12); color: white;
+            /* Removed padding-left animation */
+            border-color: rgba(255, 255, 255, 0.35);
+            /* Simple shadow */
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); 
+        }
+        .link-item:active { transform: scale(0.99); }
+        .link-item.visited {
+            background: rgba(0, 164, 239, 0.1); border-color: rgba(0, 164, 239, 0.4); color: #f3f4f6;
+        }
+        .link-item.visited .status-icon { color: #00A4EF; opacity: 1; }
+        .link-item.viewing {
+            background: rgba(0, 164, 239, 0.2); border-color: #00A4EF; color: white;
+        }
+        .progress-line {
+            position: absolute; bottom: 0; left: 0; height: 2px;
+            background: #00A4EF; width: 100%; transform-origin: left; transform: scaleX(0);
+        }
+        .link-item.viewing .progress-line {
+            animation: countdown 10s linear forwards; transform: scaleX(1);
+        }
+        @keyframes countdown { to { transform: scaleX(0); } }
+
+        /* --- HUD DOCK (STABLE) --- */
+        .hud-dock {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 92%;
+            max-width: 600px;
+            background: rgba(12, 12, 14, 0.98); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.9);
+            border-radius: 2rem;
+            padding: 16px 24px;
+            z-index: 10000; 
+            display: flex; align-items: center; gap: 24px;
+            bottom: max(24px, env(safe-area-inset-bottom));
+        }
+
+        /* Magnetic effect class - Simplified to just scale */
+        .magnetic-btn {
+            transition: transform 0.1s ease-out;
+        }
+        .magnetic-btn:active { transform: scale(0.95); }
+
+        /* Animation Utilities */
+        .stagger-1 { animation-delay: 50ms; }
+        .stagger-2 { animation-delay: 100ms; }
+        .stagger-3 { animation-delay: 150ms; }
+        .stagger-4 { animation-delay: 200ms; }
+        .stagger-5 { animation-delay: 250ms; }
+        .stagger-6 { animation-delay: 300ms; }
+
+        @media (max-width: 640px) {
+            .hud-dock {
+                width: 95%;
+                padding: 14px 20px;
+                gap: 16px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-ms-blue selection:text-white pb-40 md:pb-48">
+
+    <!-- Top Scroll Progress -->
+    <div class="scroll-progress" id="scroll-progress"></div>
+
+    <!-- Dynamic Background -->
+    <div class="cosmos-container" id="cosmos"></div>
+
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        
+        <!-- Header Section -->
+        <header class="py-12 md:py-20 text-center relative">
+            <div class="mb-8 inline-block animate-float">
+                <div class="p-5 rounded-3xl bg-gradient-to-br from-white/5 to-transparent border border-white/10 backdrop-blur-2xl shadow-[0_0_50px_rgba(0,164,239,0.25)] ring-1 ring-white/20 magnetic-btn" id="logo-box">
+                    <i data-lucide="graduation-cap" class="w-14 h-14 md:w-16 md:h-16 text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.8)]"></i>
+                </div>
+            </div>
+            
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-extrabold tracking-tight mb-4 text-white drop-shadow-2xl leading-tight">
+                Microsoft Student <br class="hidden md:block" />
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-ms-blue via-cyan-400 to-blue-500 animate-pulse-slow">Ambassador Hub</span>
+            </h1>
+            
+            <h2 class="text-xl md:text-2xl font-semibold text-gray-200 mb-6 tracking-wide">
+                rakeshrb1411@gmail.com Account
+            </h2>
+            
+            <p class="text-gray-400 text-base md:text-lg max-w-2xl mx-auto mb-8 font-light leading-relaxed px-4 tracking-wide">
+                Your centralized command center for skilling, building, and leading.
+            </p>
+
+            <!-- ID Chip -->
+            <button onclick="copyId()" id="id-chip" class="magnetic-btn group relative inline-flex items-center gap-3 px-6 py-3 rounded-full bg-white/5 border border-white/10 hover:border-ms-blue/50 transition-all active:scale-95 backdrop-blur-md hover:bg-white/10 overflow-hidden">
+                <div class="absolute inset-0 bg-gradient-to-r from-ms-blue/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <span class="relative flex h-3 w-3">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500 shadow-[0_0_15px_#22c55e]"></span>
+                </span>
+                <span class="relative font-mono text-xs md:text-sm font-medium tracking-wider text-gray-300 group-hover:text-white transition-colors">
+                    ?wt.mc_id=studentamb_482303
+                </span>
+                <i data-lucide="copy" class="relative w-4 h-4 text-gray-500 group-hover:text-ms-blue transition-colors"></i>
+            </button>
+            
+            <!-- Toast Notification -->
+            <div id="copy-toast" class="fixed top-6 right-6 bg-gradient-to-r from-gray-900 to-gray-800 text-white px-6 py-4 rounded-xl text-sm font-bold shadow-2xl border border-white/10 opacity-0 pointer-events-none z-50 translate-y-4 transition-all duration-300 flex items-center gap-3 backdrop-blur-xl">
+                <div class="bg-green-500/20 p-1.5 rounded-full">
+                    <i data-lucide="check" class="w-4 h-4 text-green-400"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 uppercase tracking-wider">Success</p>
+                    <p>Tag copied to clipboard!</p>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Grid -->
+        <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-8 mb-28" id="main-grid">
+            <!-- Categories will be injected here -->
+        </main>
+        
+    </div>
+
+    <!-- HUD Dock (Stable container) -->
+    <div class="hud-dock">
+        <div class="flex-1 flex flex-col justify-center">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">Progress</span>
+                <span class="text-xs font-bold text-ms-blue font-mono" id="progress-text">0/38</span>
+            </div>
+            <div class="h-2 w-full bg-gray-800 rounded-full overflow-hidden border border-white/10 relative">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-ms-blue via-cyan-400 to-blue-600 w-0 transition-all duration-500 ease-out shadow-[0_0_20px_rgba(0,164,239,0.8)] relative">
+                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent w-full -translate-x-full animate-[shimmer_2s_infinite]"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="h-10 w-px bg-gradient-to-b from-transparent via-white/10 to-transparent"></div>
+        
+        <div class="flex items-center gap-4">
+            <div class="flex flex-col items-center">
+                <span class="text-xl md:text-2xl font-extrabold text-white tabular-nums tracking-tight" id="progress-percent">0%</span>
+            </div>
+            <button onclick="resetProgress()" id="reset-btn" class="magnetic-btn p-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all active:scale-90 hover:rotate-180 duration-500 border border-white/5 hover:border-white/20" title="Reset Progress">
+                <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const trackingTag = "?wt.mc_id=studentamb_482303";
+        const storageKey = 'ms_amb_v9_final_simple';
+        const AUTO_CLOSE_TIME = 10000; // 10 seconds
+        
+        // --- DATA ---
+        const categories = [
+            {
+                id: 'copilot',
+                title: 'Copilot & AI',
+                icon: 'sparkles',
+                color: '#00A4EF', // Blue
+                links: [
+                    { id: 'cp1', text: "Copilot Web", url: "https://copilot.microsoft.com" },
+                    { id: 'cp2', text: "For Individuals", url: "https://microsoft.com/microsoft-copilot/for-individuals" },
+                    { id: 'cp3', text: "M365 Copilot", url: "https://microsoft.com/microsoft-365-copilot" },
+                    { id: 'cp4', text: "Learning Center", url: "https://microsoft.com/microsoft-365/copilot-learning-center" },
+                    { id: 'cp5', text: "Documentation", url: "https://learn.microsoft.com/copilot" }
+                ]
+            },
+            {
+                id: 'fabric',
+                title: 'Data Science',
+                icon: 'database',
+                color: '#b34ec9', // Purple
+                links: [
+                    { id: 'fb1', text: "Microsoft Fabric", url: "https://microsoft.com/microsoft-fabric" },
+                    { id: 'fb2', text: "Community", url: "https://community.fabric.microsoft.com" },
+                    { id: 'fb3', text: "Fabric Blog", url: "https://blog.fabric.microsoft.com" },
+                    { id: 'fb4', text: "Learn Fabric", url: "https://learn.microsoft.com/fabric" }
+                ]
+            },
+            {
+                id: 'power',
+                title: 'Power Platform',
+                icon: 'zap',
+                color: '#7FBA00', // Green
+                links: [
+                    { id: 'pw1', text: "Power Platform", url: "https://microsoft.com/power-platform" },
+                    { id: 'pw2', text: "Community", url: "https://community.powerplatform.com" },
+                    { id: 'pw3', text: "Power BI Blog", url: "https://powerbi.microsoft.com/blog" },
+                    { id: 'pw4', text: "Learn Power Platform", url: "https://learn.microsoft.com/power-platform" },
+                    { id: 'pw5', text: "Power Automate", url: "https://learn.microsoft.com/power-automate" },
+                    { id: 'pw6', text: "Power BI", url: "https://learn.microsoft.com/power-bi" },
+                    { id: 'pw7', text: "Power Apps", url: "https://learn.microsoft.com/power-apps" },
+                    { id: 'pw8', text: "Power Pages", url: "https://learn.microsoft.com/power-pages" }
+                ]
+            },
+            {
+                id: 'general',
+                title: 'Skilling',
+                icon: 'book-open',
+                color: '#FFB900', // Yellow
+                links: [
+                    { id: 'gn1', text: "Events", url: "https://events.microsoft.com" },
+                    { id: 'gn2', text: "Microsoft Learn", url: "https://learn.microsoft.com" },
+                    { id: 'gn3', text: "Inside Track", url: "https://microsoft.com/insidetrack" },
+                    { id: 'gn4', text: "Reactor", url: "https://reactor.microsoft.com" },
+                    { id: 'gn5', text: "Ambassadors", url: "https://studentambassadors.microsoft.com" },
+                    { id: 'gn6', text: "Tech Community", url: "https://techcommunity.microsoft.com" }
+                ]
+            },
+            {
+                id: 'startup',
+                title: 'Startups',
+                icon: 'rocket',
+                color: '#F25022', // Orange
+                links: [
+                    { id: 'st1', text: "Startups Hub", url: "https://microsoft.com/startups" },
+                    { id: 'st2', text: "Startups AI", url: "https://microsoft.com/startups/ai" },
+                    { id: 'st3', text: "Startups Blog", url: "https://microsoft.com/startups/blog" },
+                    { id: 'st4', text: "Learn Startups", url: "https://learn.microsoft.com/startups" },
+                    { id: 'st5', text: "Training Topics", url: "https://learn.microsoft.com/training/topics/startups" },
+                    { id: 'st6', text: "Imagine Cup", url: "https://imaginecup.microsoft.com" }
+                ]
+            },
+            {
+                id: 'dev',
+                title: 'Developer',
+                icon: 'terminal',
+                color: '#00A4EF', // Blue
+                links: [
+                    { id: 'dv1', text: "Azure Portal", url: "https://azure.microsoft.com" },
+                    { id: 'dv2', text: "Azure Free", url: "https://azure.microsoft.com/free" },
+                    { id: 'dv3', text: "Azure Students", url: "https://azure.microsoft.com/free/students" },
+                    { id: 'dv4', text: "VS Code", url: "https://code.visualstudio.com" },
+                    { id: 'dv5', text: "Dev Blogs", url: "https://devblogs.microsoft.com" },
+                    { id: 'dv6', text: "Developer Center", url: "https://developer.microsoft.com" },
+                    { id: 'dv7', text: ".NET", url: "https://dotnet.microsoft.com" },
+                    { id: 'dv8', text: "Learn Developer", url: "https://learn.microsoft.com/developer" },
+                    { id: 'dv9', text: "Cloud Blog", url: "https://microsoft.com/microsoft-cloud/blog" }
+                ]
+            }
+        ];
+
+        // --- STATE ---
+        let visited = new Set();
+
+        function loadState() {
+            try {
+                const stored = localStorage.getItem(storageKey);
+                if (stored) visited = new Set(JSON.parse(stored));
+            } catch(e) { console.error("Storage error", e); }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(storageKey, JSON.stringify([...visited]));
+            } catch(e) {}
+        }
+
+        function copyId() {
+            navigator.clipboard.writeText(trackingTag);
+            const toast = document.getElementById('copy-toast');
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(16px)';
+            }, 2000);
+        }
+
+        // --- CORE FUNCTIONS ---
+        function getTaggedUrl(url) {
+            let clean = url.replace(/\/$/, "");
+            return `${clean}/${trackingTag}`;
+        }
+
+        function handleLinkClick(e, id, url) {
+            e.preventDefault();
+            
+            const btn = document.getElementById(`btn-${id}`);
+            if (!btn || btn.classList.contains('viewing')) return;
+
+            const label = btn.querySelector('.link-text');
+            const originalText = btn.dataset.originalText;
+            const fullUrl = getTaggedUrl(url);
+
+            const newWin = window.open(fullUrl, '_blank');
+
+            if (newWin) {
+                // Attempt to focus parent window, though often blocked by browsers
+                try { newWin.blur(); window.focus(); } catch(e) {}
+
+                btn.classList.add('viewing');
+                
+                let timeLeft = 10;
+                label.innerHTML = `<span class="text-ms-blue font-bold tracking-wide animate-pulse">CLOSING IN ${timeLeft}s...</span>`;
+                
+                const timer = setInterval(() => {
+                    timeLeft--;
+                    if (timeLeft > 0) {
+                        label.innerHTML = `<span class="text-ms-blue font-bold tracking-wide animate-pulse">CLOSING IN ${timeLeft}s...</span>`;
+                    } else {
+                        clearInterval(timer);
+                    }
+                }, 1000);
+
+                setTimeout(() => {
+                    clearInterval(timer);
+                    try { newWin.close(); } catch(e) {}
+                    
+                    if (!visited.has(id)) {
+                        visited.add(id);
+                        saveState();
+                        updateProgress();
+                    }
+                    
+                    markAsVisited(btn, originalText);
+
+                }, AUTO_CLOSE_TIME);
+            } else {
+                // Fallback if popup blocked
+                window.location.href = fullUrl;
+            }
+        }
+
+        function markAsVisited(btn, originalText) {
+            btn.classList.remove('viewing');
+            btn.classList.add('visited');
+            
+            const label = btn.querySelector('.link-text');
+            label.innerText = originalText;
+            
+            const icon = btn.querySelector('.status-icon');
+            icon.setAttribute('data-lucide', 'check');
+            
+            if (!btn.querySelector('.done-badge')) {
+                const badge = document.createElement('span');
+                badge.className = "done-badge text-[10px] font-extrabold text-ms-blue bg-blue-500/10 px-2 py-0.5 rounded ml-2 border border-blue-500/20 animate-in fade-in zoom-in duration-300";
+                badge.innerText = "DONE";
+                btn.querySelector('.flex').appendChild(badge);
+            }
+            // Optimize: Only scan the button for new icons
+            lucide.createIcons({ root: btn });
+        }
+
+        function updateProgress() {
+            const totalLinks = categories.reduce((acc, cat) => acc + cat.links.length, 0);
+            const visitedCount = visited.size;
+            const percentage = Math.round((visitedCount / totalLinks) * 100);
+
+            document.getElementById('progress-text').innerText = `${visitedCount}/${totalLinks}`;
+            document.getElementById('progress-percent').innerText = `${percentage}%`;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+        }
+
+        function resetProgress() {
+            if(confirm("Reset all progress?")) {
+                visited.clear();
+                saveState();
+                location.reload();
+            }
+        }
+
+        // --- RENDERER ---
+        function renderGrid() {
+            const grid = document.getElementById('main-grid');
+            let html = '';
+
+            categories.forEach((cat, index) => {
+                const linksHtml = cat.links.map(link => {
+                    const isVisited = visited.has(link.id);
+                    const visitedClass = isVisited ? 'visited' : '';
+                    const iconName = isVisited ? 'check' : 'external-link';
+                    const doneBadge = isVisited ? 
+                        `<span class="done-badge text-[10px] font-extrabold text-ms-blue bg-blue-500/10 px-2 py-0.5 rounded ml-2 border border-blue-500/20">DONE</span>` : '';
+
+                    return `
+                        <a id="btn-${link.id}" 
+                           href="${getTaggedUrl(link.url)}" 
+                           target="_blank"
+                           data-original-text="${link.text}"
+                           class="link-item group ${visitedClass}"
+                           onclick="handleLinkClick(event, '${link.id}', '${link.url}')">
+                            <div class="flex items-center">
+                                <span class="link-text text-sm font-medium tracking-wide group-hover:text-white transition-colors">${link.text}</span>
+                                ${doneBadge}
+                            </div>
+                            <i data-lucide="${iconName}" class="status-icon w-4 h-4 text-gray-500 group-hover:text-white opacity-70 group-hover:opacity-100 transition-all"></i>
+                            <div class="progress-line"></div>
+                        </a>
+                    `;
+                }).join('');
+
+                html += `
+                    <div class="card-wrapper animate-slide-up stagger-${(index % 6) + 1}" style="--accent-color: ${cat.color}">
+                        <div class="glass-card p-1 group h-full">
+                            <div class="accent-line"></div>
+                            <div class="p-6 flex flex-col h-full">
+                                <div class="flex items-center gap-4 mb-5">
+                                    <div class="p-3 rounded-xl ring-1 shadow-lg transition-transform group-hover:scale-110 duration-300" 
+                                         style="background-color: ${cat.color}15; color: ${cat.color}; ring-color: ${cat.color}30;">
+                                        <i data-lucide="${cat.icon}" class="w-6 h-6"></i>
+                                    </div>
+                                    <h2 class="text-xl font-bold text-white tracking-tight">${cat.title}</h2>
+                                </div>
+                                <div class="flex flex-col gap-3 flex-1">
+                                    ${linksHtml}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        // --- INTERACTIVE EFFECTS ---
+        function initEffects() {
+            // Magnetic Buttons - Optimized with rAF
+            const magnetics = document.querySelectorAll('.magnetic-btn');
+            magnetics.forEach(btn => {
+                let isHovering = false;
+                
+                btn.addEventListener('mousemove', (e) => {
+                    if (isHovering) return;
+                    isHovering = true;
+                    
+                    requestAnimationFrame(() => {
+                        const rect = btn.getBoundingClientRect();
+                        const x = e.clientX - rect.left - rect.width / 2;
+                        const y = e.clientY - rect.top - rect.height / 2;
+                        btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
+                        isHovering = false;
+                    });
+                });
+                
+                btn.addEventListener('mouseleave', () => {
+                    btn.style.transform = 'translate(0px, 0px)';
+                });
+            });
+
+            // Click Ripple
+            document.addEventListener('click', (e) => {
+                const ripple = document.createElement('div');
+                ripple.className = 'click-ripple';
+                ripple.style.left = `${e.clientX}px`;
+                ripple.style.top = `${e.clientY}px`;
+                ripple.style.width = '1px';
+                ripple.style.height = '1px';
+                document.body.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+
+            // Parallax Stars & Scroll Progress - Optimized with rAF
+            let ticking = false;
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(() => {
+                        const scrollY = window.scrollY;
+                        const stars = document.querySelectorAll('.star');
+                        
+                        // Batch DOM reads/writes if possible, but here we iterate
+                        stars.forEach((star, index) => {
+                            const speed = (index % 5) + 1;
+                            star.style.transform = `translateY(${scrollY * speed * 0.1}px)`;
+                        });
+                        
+                        // Scroll Progress
+                        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+                        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                        const scrolled = (winScroll / height) * 100;
+                        document.getElementById("scroll-progress").style.width = scrolled + "%";
+                        
+                        ticking = false;
+                    });
+                    ticking = true;
+                }
+            });
+        }
+
+        function initCosmos() {
+            const container = document.getElementById('cosmos');
+            for(let i=0; i<60; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const size = Math.random() * 2 + 1;
+                star.style.left = `${x}%`;
+                star.style.top = `${y}%`;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+                star.style.animationDelay = `${Math.random() * 2}s`;
+                container.appendChild(star);
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initCosmos();
+            renderGrid();
+            updateProgress();
+            lucide.createIcons();
+            
+            // Defer effects to ensure DOM is ready
+            setTimeout(initEffects, 100);
+        });
+
+    </script>
+</body>
+</html>
